@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Bitácora de Auditoría y Trazabilidad{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Bitácora de Auditoría y Trazabilidad</h2>
+        <small class="text-muted">Eventos críticos registrados en persistencia documental (MongoDB · <code>logs_auditoria_oirs</code>)</small>
+    </div>
+    <a href="{% url 'probar_conexion_mongo' %}" target="_blank" class="btn btn-sm btn-outline-dark">Probar JSON Mongo</a>
+</div>
+
+{% if error_mongo %}
+    <div class="alert alert-warning">
+        No fue posible consultar los registros de auditoría en este momento: {{ error_mongo }}
+    </div>
+{% endif %}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Fecha / Hora</th>
+                    <th>Evento</th>
+                    <th>Folio</th>
+                    <th>Establecimiento</th>
+                    <th>Usuario</th>
+                    <th>Detalle</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.fecha_registro|default:log.fecha|default:"-" }}</td>
+                    <td><span class="badge bg-secondary">{{ log.evento|default:"EVENTO" }}</span></td>
+                    <td>{{ log.folio_relacionado_mysql|default:"-" }}</td>
+                    <td>{{ log.establecimiento|default:"-" }}</td>
+                    <td>{{ log.usuario|default:"sistema" }}</td>
+                    <td>{{ log.detalle_operacion|default:log }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        No hay eventos de auditoría disponibles para mostrar.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Mantenedor de Roles y Permisos{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">Mantenedor de Roles y Permisos</h2>
+    <p class="text-muted mb-0">
+        Control de acceso por los 5 perfiles operacionales del Departamento de Salud de Padre Las Casas.
+    </p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Funcionario / Usuario</th>
+                    <th>RUT</th>
+                    <th>Establecimiento</th>
+                    <th>Rol Actual</th>
+                    <th>Actualizar Rol</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for perfil in perfiles %}
+                <tr>
+                    <td><strong>{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}</strong></td>
+                    <td>{{ perfil.rut }}</td>
+                    <td>{{ perfil.establecimiento|default:"No asignado" }}</td>
+                    <td><span class="badge bg-primary">{{ perfil.get_rol_display }}</span></td>
+                    <td>
+                        <form method="POST" class="d-flex gap-2">
+                            {% csrf_token %}
+                            <input type="hidden" name="perfil_id" value="{{ perfil.pk }}">
+                            <select name="rol" class="form-select form-select-sm">
+                                {% for codigo, etiqueta in roles_choices %}
+                                    <option value="{{ codigo }}" {% if perfil.rol == codigo %}selected{% endif %}>{{ etiqueta }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-success">Guardar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        No hay perfiles de funcionarios registrados todavía.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

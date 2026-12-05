@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Principal - OIRS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-0">Dashboard Principal</h2>
+        <small class="text-muted">
+            Perfil activo: <strong>{{ rol_actual|default:"funcionario" }}</strong> · Red APS Padre Las Casas
+        </small>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'crear_solicitud_oirs' %}" class="btn btn-primary">Nueva Solicitud OIRS</a>
+        <a href="{% url 'listar_solicitudes_admin' %}" class="btn btn-outline-dark">Listado General</a>
+        <a href="{% url 'mantenedor_roles_permisos' %}" class="btn btn-outline-secondary">Roles y Permisos</a>
+        <a href="{% url 'gestion_funcionarios_establecimientos' %}" class="btn btn-outline-secondary">Funcionarios y Centros</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="text-muted small">Total Solicitudes Registradas</div>
+                <div class="fs-2 fw-bold">{{ total_solicitudes }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="text-muted small">Solicitudes Abiertas / En Gestión</div>
+                <div class="fs-2 fw-bold text-warning">{{ solicitudes_abiertas }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="text-muted small">Solicitudes Cerradas</div>
+                <div class="fs-2 fw-bold text-success">{{ solicitudes_cerradas }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <h5 class="fw-bold mb-3">Últimas Solicitudes OIRS</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Folio / ID</th>
+                        <th>RUT</th>
+                        <th>Establecimiento</th>
+                        <th>Motivo</th>
+                        <th>Estado</th>
+                        <th>Fecha Vencimiento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sol in ultimas_solicitudes %}
+                    <tr>
+                        <td><strong>{{ sol.folio|default:sol.pk }}</strong></td>
+                        <td>{{ sol.rut }}</td>
+                        <td>{{ sol.get_local_atencion_display }}</td>
+                        <td>{{ sol.get_motivo_display }}</td>
+                        <td><span class="badge bg-secondary">{{ sol.get_estado_display|default:"Ingresada" }}</span></td>
+                        <td>{{ sol.fecha_vencimiento|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No hay solicitudes registradas aún.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

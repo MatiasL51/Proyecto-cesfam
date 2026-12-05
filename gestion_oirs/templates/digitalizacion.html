@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Digitalización y Respaldo Documental{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold mb-0">Módulo de Digitalización y Respaldo Documental</h2>
+    <small class="text-muted">
+        {% if solicitud %}
+            Asociado al folio: <strong>{{ solicitud.folio|default:solicitud.pk }}</strong> ({{ solicitud.rut }})
+        {% else %}
+            Sin solicitudes disponibles para asociar documentos.
+        {% endif %}
+    </small>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Cargar Documento Digitalizado</h5>
+                {% if solicitud %}
+                    <form method="POST" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-primary">Subir Respaldo</button>
+                    </form>
+                {% else %}
+                    <p class="text-muted mb-0">Ingrese primero una solicitud OIRS para adjuntar respaldos.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Documentos Respaldados Recientes</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Folio</th>
+                                <th>Título</th>
+                                <th>Tipo</th>
+                                <th>Archivo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in documentos %}
+                            <tr>
+                                <td><strong>{{ doc.solicitud.folio|default:doc.solicitud.pk }}</strong></td>
+                                <td>{{ doc.titulo }}</td>
+                                <td>{{ doc.get_tipo_documento_display }}</td>
+                                <td>
+                                    {% if doc.archivo %}
+                                        <a href="{{ doc.archivo.url }}" target="_blank" class="btn btn-sm btn-outline-primary">Ver / Descargar</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No hay documentos cargados todavía.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

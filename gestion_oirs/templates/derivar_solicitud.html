@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Derivar Solicitud OIRS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Derivación Interna · {{ solicitud.folio|default:solicitud.pk }}</h2>
+        <small class="text-muted">RUT: {{ solicitud.rut }} · Centro: {{ solicitud.get_local_atencion_display }}</small>
+    </div>
+    <a href="{% url 'bandeja_derivacion' %}" class="btn btn-outline-secondary">Volver a Bandeja</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Registrar Nueva Derivación</h5>
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary">Guardar Derivación</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Historial de Movimientos</h5>
+                {% for mov in historial %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <div class="fw-semibold">{{ mov.unidad_destino }}</div>
+                        <div class="small text-muted">{{ mov.fecha_derivacion|date:"d/m/Y H:i" }} · Responsable: {{ mov.referente_asignado|default:"No asignado" }}</div>
+                        <div class="small mt-1">{{ mov.observacion }}</div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted mb-0">Aún no se registran derivaciones internas para este caso.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

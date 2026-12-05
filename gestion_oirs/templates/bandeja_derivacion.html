@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Bandeja de Derivación Interna - OIRS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-0">Bandeja de Derivación Interna</h2>
+        <small class="text-muted">Seguimiento de estados y semaforización según días hábiles restantes (15 días hábiles)</small>
+    </div>
+    <form method="GET" class="d-flex gap-2">
+        <select name="estado" class="form-select form-select-sm">
+            <option value="">Todos los estados</option>
+            {% for codigo, etiqueta in estados_choices %}
+                <option value="{{ codigo }}" {% if estado_filtro == codigo %}selected{% endif %}>{{ etiqueta }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-sm btn-dark">Filtrar</button>
+    </form>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Folio / ID</th>
+                    <th>RUT</th>
+                    <th>Establecimiento</th>
+                    <th>Estado</th>
+                    <th>Semáforo Plazo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sol in solicitudes %}
+                <tr>
+                    <td><strong>{{ sol.folio|default:sol.pk }}</strong></td>
+                    <td>{{ sol.rut }}</td>
+                    <td>{{ sol.get_local_atencion_display }}</td>
+                    <td><span class="badge bg-info text-dark">{{ sol.get_estado_display|default:"Ingresada" }}</span></td>
+                    <td>
+                        {% if sol.semaforo_plazo == 'rojo' %}
+                            <span class="badge bg-danger">Crítico ({{ sol.dias_habiles_restantes }} días hábiles)</span>
+                        {% elif sol.semaforo_plazo == 'amarillo' %}
+                            <span class="badge bg-warning text-dark">Preventivo ({{ sol.dias_habiles_restantes }} días hábiles)</span>
+                        {% elif sol.semaforo_plazo == 'cerrado' %}
+                            <span class="badge bg-secondary">Cerrada</span>
+                        {% else %}
+                            <span class="badge bg-success">En plazo ({{ sol.dias_habiles_restantes }} días hábiles)</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            <a href="{% url 'derivar_solicitud_oirs' sol.pk %}" class="btn btn-sm btn-outline-primary">Derivar</a>
+                            <a href="{% url 'cerrar_solicitud_oirs' sol.pk %}" class="btn btn-sm btn-outline-success">Responder / Cerrar</a>
+                            <a href="{% url 'digitalizacion_respaldos' sol.pk %}" class="btn btn-sm btn-outline-secondary">Respaldos</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No hay solicitudes registradas para mostrar.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

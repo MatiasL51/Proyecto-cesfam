@@ -1,20 +1,67 @@
-from django.urls import path, include
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from .views import SolicitudOIRSViewSet, crear_solicitud_oirs, listar_solicitudes_admin, probar_conexion_mongo
+
+from .views import (
+    SolicitudOIRSViewSet,
+    bandeja_derivacion,
+    bitacora_auditoria,
+    cerrar_solicitud_oirs,
+    configuracion_usuario,
+    crear_solicitud_oirs,
+    dashboard_admin,
+    derivar_solicitud_oirs,
+    digitalizacion_respaldos,
+    encuesta_satisfaccion,
+    gestion_funcionarios_establecimientos,
+    listar_solicitudes_admin,
+    login_usuario,
+    logout_usuario,
+    mantenedor_roles_permisos,
+    panel_kpis,
+    probar_conexion_mongo,
+)
 
 router = DefaultRouter()
 router.register(r'solicitudes-oirs', SolicitudOIRSViewSet, basename='solicitud-oirs')
 
 urlpatterns = [
-    # Formulario web público
+    # Vista 5: Formulario web público de ingreso OIRS (ruta raíz)
     path('', crear_solicitud_oirs, name='crear_solicitud_oirs'),
-    
-    # RUTA CORREGIDA: Cambiamos 'admin/' por 'panel-admin/' para evitar el conflicto
+
+    # Listado general de solicitudes existente
     path('panel-admin/solicitudes/', listar_solicitudes_admin, name='listar_solicitudes_admin'),
-    
+
+    # Vista 1: Autenticación y cierre de sesión
+    path('login/', login_usuario, name='login_usuario'),
+    path('logout/', logout_usuario, name='logout_usuario'),
+
+    # Vista 2 y Vista 10: Dashboard principal y Panel de KPIs
+    path('dashboard/', dashboard_admin, name='dashboard_admin'),
+    path('kpis/', panel_kpis, name='panel_kpis'),
+
+    # Vistas 3, 4 y 12: Administración de roles, funcionarios y cuenta
+    path('roles-permisos/', mantenedor_roles_permisos, name='mantenedor_roles_permisos'),
+    path('funcionarios-establecimientos/', gestion_funcionarios_establecimientos, name='gestion_funcionarios_establecimientos'),
+    path('configuracion-usuario/', configuracion_usuario, name='configuracion_usuario'),
+
+    # Vista 6: Bandeja y derivación interna
+    path('bandeja/', bandeja_derivacion, name='bandeja_derivacion'),
+    path('solicitudes/<int:pk>/derivar/', derivar_solicitud_oirs, name='derivar_solicitud_oirs'),
+
+    # Vista 7: Emisión de respuesta y cierre de caso
+    path('solicitudes/<int:pk>/cerrar/', cerrar_solicitud_oirs, name='cerrar_solicitud_oirs'),
+
+    # Vista 8: Digitalización y respaldo documental (general o asociada a una solicitud)
+    path('digitalizacion/', digitalizacion_respaldos, name='digitalizacion_respaldos'),
+    path('solicitudes/<int:pk>/digitalizacion/', digitalizacion_respaldos, name='digitalizacion_respaldos'),
+
+    # Vista 9: Encuestas de satisfacción usuaria
+    path('encuesta-satisfaccion/', encuesta_satisfaccion, name='encuesta_satisfaccion'),
+
+    # Vista 11: Bitácora de auditoría y prueba de MongoDB
+    path('auditoria/', bitacora_auditoria, name='bitacora_auditoria'),
+    path('probar-mongo/', probar_conexion_mongo, name='probar_conexion_mongo'),
+
     # Rutas de la API REST
     path('api/', include(router.urls)),
-
-    # Ruta de la Base De Datos No Relacionales
-    path('probar-mongo/', probar_conexion_mongo, name='probar_mongo'),
 ]

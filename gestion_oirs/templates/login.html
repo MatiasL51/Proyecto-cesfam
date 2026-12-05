@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Acceso Funcionarios - OIRS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h3 class="fw-bold text-primary mb-1">Acceso al Sistema</h3>
+                <p class="text-muted small mb-4">
+                    Departamento de Salud Municipal de Padre Las Casas · Control de Acceso
+                </p>
+
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label fw-semibold">Usuario o Correo Electrónico</label>
+                        <input type="text" id="id_username" name="username" class="form-control" placeholder="Ej. usuario o correo@salud.cl" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label fw-semibold">Contraseña</label>
+                        <input type="password" id="id_password" name="password" class="form-control" required>
+                    </div>
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">Ingresar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

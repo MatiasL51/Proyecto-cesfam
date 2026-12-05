@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Panel de Reportabilidad y KPIs{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold mb-0">Panel de Reportabilidad y Analítica de Gestión (KPIs)</h2>
+    <small class="text-muted">Indicadores consolidados de atención OIRS y cumplimiento normativo (15 días hábiles)</small>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="text-muted small">Volumen Total de Solicitudes</div>
+                <div class="fs-2 fw-bold">{{ total }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="text-muted small">Cumplimiento dentro del Plazo Normativo</div>
+                <div class="fs-2 fw-bold text-success">{{ cumplimiento_pct }}%</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">Solicitudes por Motivo</h5>
+                <ul class="list-group list-group-flush">
+                    {% for item in por_motivo %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ item.etiqueta }}
+                            <span class="badge bg-primary rounded-pill">{{ item.cantidad }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">Solicitudes por Establecimiento</h5>
+                <ul class="list-group list-group-flush">
+                    {% for item in por_establecimiento %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ item.etiqueta }}
+                            <span class="badge bg-dark rounded-pill">{{ item.cantidad }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
