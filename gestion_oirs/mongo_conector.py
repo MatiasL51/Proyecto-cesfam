@@ -105,11 +105,11 @@ class MongoConector:
     @classmethod
     def registrar_encuesta_satisfaccion(cls, documento_encuesta):
         """
-        Guarda encuestas anónimas no estructuradas en 'encuestas_satisfaccion_oirs' (Vista 9)
+        Guarda encuestas anónimas no estructuradas en 'encuestas_satisfaccion' (Vista 9)
         y deja constancia de trazabilidad en la bitácora de auditoría.
         """
         try:
-            coleccion = cls._obtener_coleccion('encuestas_satisfaccion_oirs')
+            coleccion = cls._obtener_coleccion('encuestas_satisfaccion')
 
             if not documento_encuesta or not isinstance(documento_encuesta, dict):
                 raise ValueError("El documento de encuesta contiene datos nulos o formato inválido.")
