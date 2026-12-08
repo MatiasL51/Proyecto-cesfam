@@ -38,7 +38,7 @@
         <div class="card shadow-sm border-0">
             <div class="card-body">
                 <div class="text-muted small">Solicitudes Cerradas</div>
-                <div class="fs-2 fw-bold text-success">{{ solicitudes_cerradas }}</div>
+                <div class="fs-2 fw-bold text-danger">{{ solicitudes_cerradas }}</div>
             </div>
         </div>
     </div>
@@ -66,7 +66,19 @@
                         <td>{{ sol.rut }}</td>
                         <td>{{ sol.get_local_atencion_display }}</td>
                         <td>{{ sol.get_motivo_display }}</td>
-                        <td><span class="badge bg-secondary">{{ sol.get_estado_display|default:"Ingresada" }}</span></td>
+                        <td>
+                            {% if sol.estado == 'en_analisis' %}
+                                <span class="badge bg-warning text-dark">{{ sol.get_estado_display }}</span>
+                            {% elif sol.estado == 'derivada' %}
+                                <span class="badge bg-primary">{{ sol.get_estado_display }}</span>
+                            {% elif sol.estado == 'respondida' %}
+                                <span class="badge bg-success">{{ sol.get_estado_display }}</span>
+                            {% elif sol.estado == 'cerrada' %}
+                                <span class="badge bg-secondary">{{ sol.get_estado_display }}</span>
+                            {% else %}
+                                <span class="badge bg-info text-dark">{{ sol.get_estado_display|default:"Ingresada" }}</span>
+                            {% endif %}
+                        </td>
                         <td>{{ sol.fecha_vencimiento|date:"d/m/Y H:i" }}</td>
                     </tr>
                     {% empty %}
