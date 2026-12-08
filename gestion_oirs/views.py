@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.db import IntegrityError, transaction
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -15,6 +16,7 @@ from .forms import (
     DerivacionOIRSForm,
     DocumentoRespaldoForm,
     EncuestaSatisfaccionForm,
+    RegistroFuncionarioForm,
     SolicitudOIRSForm,
 )
 from .models import (
@@ -126,6 +128,53 @@ def logout_usuario(request):
     logout(request)
     messages.info(request, 'Sesión cerrada correctamente.')
     return redirect('login_usuario')
+
+def registro_usuario(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard_admin')
+
+    if request.method == 'POST':
+        form = RegistroFuncionarioForm(request.POST)
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    user = form.save(commit=False)
+                    user.email = (form.cleaned_data.get('email') or '').strip()
+                    user.first_name = (form.cleaned_data.get('first_name') or '').strip()
+                    user.last_name = (form.cleaned_data.get('last_name') or '').strip()
+                    user.is_active = True
+                    user.save()
+
+                    PerfilFuncionario.objects.create(
+                        usuario=user,
+                        rut=form.cleaned_data['rut'],
+                        rol='digitador_administrativo',
+                        establecimiento=form.cleaned_data['establecimiento'],
+                        unidad_cargo=(form.cleaned_data.get('unidad_cargo') or '').strip(),
+                        activo=True,
+                    )
+
+                _registrar_auditoria_segura(
+                    request,
+                    evento="REGISTRO_USUARIO_FUNCIONARIO",
+                    establecimiento=(
+                        form.cleaned_data['establecimiento'].nombre
+                        if form.cleaned_data['establecimiento']
+                        else "Red Salud Padre Las Casas"
+                    ),
+                    detalle=f"Nueva cuenta registrada: {user.username}",
+                )
+                messages.success(request, 'Cuenta registrada correctamente. Ya puedes iniciar sesión.')
+                return redirect('login_usuario')
+            except IntegrityError:
+                messages.error(
+                    request,
+                    'Ya existe un registro con ese nombre de usuario o RUT. Verifique los datos ingresados.',
+                )
+    else:
+        form = RegistroFuncionarioForm()
+
+    return render(request, 'registro.html', {'form': form})
 
 
 # ==========================================

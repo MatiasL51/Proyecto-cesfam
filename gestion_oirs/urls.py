@@ -1,3 +1,4 @@
+from django.contrib.auth import views as auth_views
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
@@ -19,6 +20,7 @@ from .views import (
     mantenedor_roles_permisos,
     panel_kpis,
     probar_conexion_mongo,
+    registro_usuario,
 )
 
 router = DefaultRouter()
@@ -31,9 +33,32 @@ urlpatterns = [
     # Listado general de solicitudes existente
     path('panel-admin/solicitudes/', listar_solicitudes_admin, name='listar_solicitudes_admin'),
 
-    # Vista 1: Autenticación y cierre de sesión
+    # Vista 1: Autenticación, cierre de sesión, registro y recuperación de clave
     path('login/', login_usuario, name='login_usuario'),
     path('logout/', logout_usuario, name='logout_usuario'),
+    path('registro/', registro_usuario, name='registro'),
+
+    # Recuperación de contraseña (Django auth views)
+    path(
+        'recuperar-clave/',
+        auth_views.PasswordResetView.as_view(template_name='password_reset.html'),
+        name='password_reset',
+    ),
+    path(
+        'recuperar-clave/enviado/',
+        auth_views.PasswordResetDoneView.as_view(template_name='password_reset_done.html'),
+        name='password_reset_done',
+    ),
+    path(
+        'recuperar-clave/<uidb64>/<token>/',
+        auth_views.PasswordResetConfirmView.as_view(template_name='password_reset_confirm.html'),
+        name='password_reset_confirm',
+    ),
+    path(
+        'recuperar-clave/completado/',
+        auth_views.PasswordResetCompleteView.as_view(template_name='password_reset_complete.html'),
+        name='password_reset_complete',
+    ),
 
     # Vista 2 y Vista 10: Dashboard principal y Panel de KPIs
     path('dashboard/', dashboard_admin, name='dashboard_admin'),
@@ -53,7 +78,7 @@ urlpatterns = [
 
     # Vista 8: Digitalización y respaldo documental (general o asociada a una solicitud)
     path('digitalizacion/', digitalizacion_respaldos, name='digitalizacion_respaldos'),
-    path('solicitudes/<int:pk>/digitalizacion/', digitalizacion_respaldos, name='digitalizacion_respaldos'),
+    path('solicitudes/<int:pk>/digitalizacion/', digitalizacion_respaldos, name='digitalizacion_respaldos_solicitud'),
 
     # Vista 9: Encuestas de satisfacción usuaria
     path('encuesta-satisfaccion/', encuesta_satisfaccion, name='encuesta_satisfaccion'),

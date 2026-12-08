@@ -1,11 +1,16 @@
 import re
 from django import forms
-from .models import DerivacionOIRS, DocumentoRespaldo, SolicitudOIRS
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
+from .models import DerivacionOIRS, DocumentoRespaldo, Establecimiento, PerfilFuncionario, SolicitudOIRS
 
 
 def validar_rut_chileno(rut_valor):
-    """Valida formato básico y dígito verificador del RUT chileno."""
-    limpio = re.sub(r'[^0-9kK]', '', rut_valor or '').upper()
+    """Valida formato y dígito verificador del RUT chileno y retorna formato '12345678-9'."""
+    if not rut_valor:
+        return ''
+
+    limpio = re.sub(r'[^0-9kK]', '', rut_valor).upper()
     if len(limpio) < 2:
         raise forms.ValidationError('Ingrese un RUT válido (ej. 12345678-9).')
 
@@ -38,6 +43,72 @@ MENSAJES_OBLIGATORIOS_ES = {
     'invalid': 'Ingrese un valor válido.',
     'max_length': 'Se ha superado el máximo de caracteres permitidos.',
 }
+
+
+class RegistroFuncionarioForm(UserCreationForm):
+    """Formulario de registro de cuenta y perfil base de funcionario (Vista 1)."""
+
+    first_name = forms.CharField(
+        label='Nombres',
+        max_length=150,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej. Andrés Lientur'}),
+        error_messages=MENSAJES_OBLIGATORIOS_ES,
+    )
+    last_name = forms.CharField(
+        label='Apellidos',
+        max_length=150,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej. Hormazábal Fuentes'}),
+        error_messages=MENSAJES_OBLIGATORIOS_ES,
+    )
+    email = forms.EmailField(
+        label='Correo electrónico',
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'usuario@saludpadrelascasas.cl'}),
+        error_messages={
+            **MENSAJES_OBLIGATORIOS_ES,
+            'invalid': 'Ingrese un correo electrónico válido.',
+        },
+    )
+    rut = forms.CharField(
+        label='RUT',
+        max_length=12,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej. 12345678-9'}),
+        error_messages=MENSAJES_OBLIGATORIOS_ES,
+    )
+    establecimiento = forms.ModelChoiceField(
+        label='Establecimiento',
+        queryset=Establecimiento.objects.filter(activo=True),
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+    unidad_cargo = forms.CharField(
+        label='Unidad o cargo',
+        max_length=100,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej. Mesón OIRS / SOME'}),
+        error_messages=MENSAJES_OBLIGATORIOS_ES,
+    )
+
+    class Meta:
+        model = User
+        fields = ('username', 'first_name', 'last_name', 'email', 'password1', 'password2')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['establecimiento'].queryset = Establecimiento.objects.filter(activo=True)
+        self.fields['username'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Nombre de usuario'})
+        self.fields['password1'].widget.attrs.update({'class': 'form-control'})
+        self.fields['password2'].widget.attrs.update({'class': 'form-control'})
+
+    def clean_rut(self):
+        rut = validar_rut_chileno(self.cleaned_data.get('rut', ''))
+        if PerfilFuncionario.objects.filter(rut=rut).exists():
+            raise forms.ValidationError('Ya existe un perfil registrado con este RUT.')
+        return rut
+
+    def clean_email(self):
+        email = (self.cleaned_data.get('email') or '').strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError('Este correo electrónico ya se encuentra registrado.')
+        return email
 
 
 class SolicitudOIRSForm(forms.ModelForm):
@@ -91,12 +162,28 @@ class SolicitudOIRSForm(forms.ModelForm):
             },
         }
 
+    def clean_nombre(self):
+        return (self.cleaned_data.get('nombre') or '').strip()
+
+    def clean_apellido_paterno(self):
+        return (self.cleaned_data.get('apellido_paterno') or '').strip()
+
+    def clean_apellido_materno(self):
+        return (self.cleaned_data.get('apellido_materno') or '').strip()
+
+    def clean_correo_electronico(self):
+        return (self.cleaned_data.get('correo_electronico') or '').strip().lower()
+
     def clean_rut(self):
-        rut = self.cleaned_data.get('rut', '')
-        return validar_rut_chileno(rut)
+        rut = validar_rut_chileno(self.cleaned_data.get('rut', ''))
+        if not rut:
+            raise forms.ValidationError('Este campo es obligatorio.')
+        return rut
 
     def clean_detalle(self):
         detalle = (self.cleaned_data.get('detalle') or '').strip()
+        if not detalle:
+            raise forms.ValidationError('Este campo es obligatorio.')
         if len(detalle) > 500:
             raise forms.ValidationError('El detalle no puede superar los 500 caracteres.')
         return detalle
@@ -137,6 +224,17 @@ class DerivacionOIRSForm(forms.ModelForm):
             'unidad_destino': MENSAJES_OBLIGATORIOS_ES,
             'observacion': MENSAJES_OBLIGATORIOS_ES,
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if 'referente_asignado' in self.fields:
+            self.fields['referente_asignado'].queryset = User.objects.filter(is_active=True).order_by('username')
+
+    def clean_unidad_destino(self):
+        return (self.cleaned_data.get('unidad_destino') or '').strip()
+
+    def clean_observacion(self):
+        return (self.cleaned_data.get('observacion') or '').strip()
 
 
 class CierreSolicitudOIRSForm(forms.ModelForm):
@@ -194,6 +292,9 @@ class DocumentoRespaldoForm(forms.ModelForm):
             'archivo': MENSAJES_OBLIGATORIOS_ES,
         }
 
+    def clean_titulo(self):
+        return (self.cleaned_data.get('titulo') or '').strip()
+
     def clean_archivo(self):
         archivo = self.cleaned_data.get('archivo')
         if archivo:
@@ -223,21 +324,24 @@ class EncuestaSatisfaccionForm(forms.Form):
         widget=forms.Select(attrs={'class': 'form-select'}),
         error_messages=MENSAJES_OBLIGATORIOS_ES,
     )
-    tiempo_espera = forms.ChoiceField(
+    tiempo_espera = forms.TypedChoiceField(
         label='Evaluación de tiempos de espera',
         choices=ESCALA_CHOICES,
+        coerce=int,
         widget=forms.Select(attrs={'class': 'form-select'}),
         error_messages=MENSAJES_OBLIGATORIOS_ES,
     )
-    trato_recibido = forms.ChoiceField(
+    trato_recibido = forms.TypedChoiceField(
         label='Evaluación del trato recibido',
         choices=ESCALA_CHOICES,
+        coerce=int,
         widget=forms.Select(attrs={'class': 'form-select'}),
         error_messages=MENSAJES_OBLIGATORIOS_ES,
     )
-    resolutividad = forms.ChoiceField(
+    resolutividad = forms.TypedChoiceField(
         label='Evaluación de resolutividad',
         choices=ESCALA_CHOICES,
+        coerce=int,
         widget=forms.Select(attrs={'class': 'form-select'}),
         error_messages=MENSAJES_OBLIGATORIOS_ES,
     )
@@ -254,3 +358,6 @@ class EncuestaSatisfaccionForm(forms.Form):
             }
         ),
     )
+
+    def clean_comentario_opcional(self):
+        return (self.cleaned_data.get('comentario_opcional') or '').strip()
