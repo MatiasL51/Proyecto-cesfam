@@ -311,13 +311,24 @@ def crear_solicitud_oirs(request):
             solicitud = form.save(commit=False)
             if request.user.is_authenticated:
                 solicitud.registrado_por = request.user
+
+            if not solicitud.establecimiento:
+                nombre_local = dict(SolicitudOIRS.LOCAL_CHOICES).get(solicitud.local_atencion, '')
+                solicitud.establecimiento = Establecimiento.objects.filter(
+                    nombre__iexact=nombre_local
+                ).first()
+
             solicitud.save()
 
             _registrar_auditoria_segura(
                 request,
                 evento="INGRESO_SOLICITUD_OIRS",
                 folio=solicitud.folio or solicitud.pk,
-                establecimiento=solicitud.get_local_atencion_display(),
+                establecimiento=(
+                    solicitud.establecimiento.nombre
+                    if solicitud.establecimiento
+                    else solicitud.get_local_atencion_display()
+                ),
                 detalle=f"Ingreso de solicitud motivo '{solicitud.get_motivo_display()}'",
             )
 
@@ -442,6 +453,7 @@ def cerrar_solicitud_oirs(request, pk):
 # ==========================================
 @login_required
 def digitalizacion_respaldos(request, pk=None):
+    solicitudes_recientes = SolicitudOIRS.objects.all().order_by('-fecha_creacion')[:30]
     solicitud = get_object_or_404(SolicitudOIRS, pk=pk) if pk else SolicitudOIRS.objects.first()
     documentos = DocumentoRespaldo.objects.select_related('solicitud').all()[:20]
 
@@ -468,7 +480,12 @@ def digitalizacion_respaldos(request, pk=None):
     return render(
         request,
         'digitalizacion.html',
-        {'solicitud': solicitud, 'form': form, 'documentos': documentos},
+        {
+            'solicitud': solicitud,
+            'solicitudes': solicitudes_recientes,
+            'form': form,
+            'documentos': documentos,
+        },
     )
 
 

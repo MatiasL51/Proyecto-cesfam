@@ -37,7 +37,13 @@
                     <td>{{ log.folio_relacionado_mysql|default:"-" }}</td>
                     <td>{{ log.establecimiento|default:"-" }}</td>
                     <td>{{ log.usuario|default:"sistema" }}</td>
-                    <td>{{ log.detalle_operacion|default:log }}</td>
+                    <td>
+                        {% if log.detalle_operacion %}
+                            {{ log.detalle_operacion }}
+                        {% else %}
+                            <span class="text-muted small">Evento registrado sin detalle adicional</span>
+                        {% endif %}
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>

@@ -243,6 +243,7 @@ class CierreSolicitudOIRSForm(forms.ModelForm):
     confirmar_cierre = forms.BooleanField(
         required=True,
         label='Confirmo emitir la respuesta oficial y bloquear la solicitud para auditoría.',
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         error_messages={'required': 'Debe confirmar el cierre oficial para bloquear el registro.'},
     )
 
