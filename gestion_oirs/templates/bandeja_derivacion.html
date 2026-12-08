@@ -37,7 +37,19 @@
                     <td><strong>{{ sol.folio|default:sol.pk }}</strong></td>
                     <td>{{ sol.rut }}</td>
                     <td>{{ sol.get_local_atencion_display }}</td>
-                    <td><span class="badge bg-info text-dark">{{ sol.get_estado_display|default:"Ingresada" }}</span></td>
+                    <td>
+                        {% if sol.estado == 'en_analisis' %}
+                            <span class="badge bg-warning text-dark">{{ sol.get_estado_display }}</span>
+                        {% elif sol.estado == 'derivada' %}
+                            <span class="badge bg-primary">{{ sol.get_estado_display }}</span>
+                        {% elif sol.estado == 'respondida' %}
+                            <span class="badge bg-success">{{ sol.get_estado_display }}</span>
+                        {% elif sol.estado == 'cerrada' %}
+                            <span class="badge bg-secondary">{{ sol.get_estado_display }}</span>
+                        {% else %}
+                            <span class="badge bg-info text-dark">{{ sol.get_estado_display|default:"Ingresada" }}</span>
+                        {% endif %}
+                    </td>
                     <td>
                         {% if sol.semaforo_plazo == 'rojo' %}
                             <span class="badge bg-danger">Crítico ({{ sol.dias_habiles_restantes }} días hábiles)</span>
