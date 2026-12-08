@@ -344,8 +344,13 @@ def crear_solicitud_oirs(request):
     return render(request, 'formulario_oirs.html', {'form': form})
 
 
-@staff_member_required
+@login_required
 def listar_solicitudes_admin(request):
+    rol = _obtener_rol_usuario(request.user)
+    if rol not in ('administrador', 'encargado_oirs', 'digitador_administrativo', 'referente_tecnico', 'direccion_consulta'):
+        messages.error(request, 'No tiene permisos para acceder al listado general de solicitudes.')
+        return redirect('dashboard_admin')
+
     solicitudes = SolicitudOIRS.objects.all().order_by('-fecha_creacion')
     return render(request, 'listar_solicitudes.html', {'solicitudes': solicitudes})
 
