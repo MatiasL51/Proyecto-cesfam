@@ -17,13 +17,15 @@
             </button>
             <div class="collapse navbar-collapse" id="menuPrincipal">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin' %}">Dashboard</a></li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin' %}">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'bandeja_derivacion' %}">Bandeja</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'digitalizacion_respaldos' %}">Digitalización</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'panel_kpis' %}">KPIs</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'bitacora_auditoria' %}">Auditoría</a></li>
+                    {% endif %}
                     <li class="nav-item"><a class="nav-link" href="{% url 'crear_solicitud_oirs' %}">Ingreso OIRS</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'bandeja_derivacion' %}">Bandeja</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'digitalizacion_respaldos' %}">Digitalización</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'encuesta_satisfaccion' %}">Encuesta</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'panel_kpis' %}">KPIs</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'bitacora_auditoria' %}">Auditoría</a></li>
                 </ul>
                 <div class="d-flex align-items-center gap-2">
                     {% if user.is_authenticated %}
