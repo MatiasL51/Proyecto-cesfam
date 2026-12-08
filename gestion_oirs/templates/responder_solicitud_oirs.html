@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Responder Solicitud - OIRS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Registro de Respuesta · {{ solicitud.folio|default:solicitud.pk }}</h2>
+        <small class="text-muted">Estado actual: <strong>{{ solicitud.get_estado_display }}</strong></small>
+    </div>
+    <a href="{% url 'bandeja_derivacion' %}" class="btn btn-outline-secondary">Volver a Bandeja</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        <p class="mb-1"><strong>Usuario:</strong> {{ solicitud.nombre }} {{ solicitud.apellido_paterno }} ({{ solicitud.rut }})</p>
+        <p class="mb-1"><strong>Establecimiento:</strong> {{ solicitud.get_local_atencion_display }}</p>
+        <p class="mb-3"><strong>Detalle de solicitud:</strong> {{ solicitud.detalle }}</p>
+        <hr>
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="id_respuesta_oficial" class="form-label fw-semibold">Respuesta Oficial al Usuario</label>
+                <textarea
+                    id="id_respuesta_oficial"
+                    name="respuesta_oficial"
+                    rows="5"
+                    class="form-control"
+                    placeholder="Redacte la respuesta formal que será entregada al ciudadano..."
+                    required>{{ solicitud.respuesta_oficial|default:"" }}</textarea>
+                <div class="form-text small">Al guardar, la solicitud pasará a estado <strong>Respondida</strong> quedando lista para su cierre y bloqueo formal.</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="id_medio_notificacion" class="form-label fw-semibold">Medio de Notificación Previsto</label>
+                <select id="id_medio_notificacion" name="medio_notificacion" class="form-select">
+                    <option value="">---------</option>
+                    {% for codigo, etiqueta in medios_choices %}
+                        <option value="{{ codigo }}" {% if solicitud.medio_notificacion == codigo %}selected{% endif %}>{{ etiqueta }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-info text-dark fw-semibold">Guardar Respuesta</button>
+                <a href="{% url 'cerrar_solicitud_oirs' solicitud.pk %}" class="btn btn-outline-success">Ir a Cierre Oficial</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

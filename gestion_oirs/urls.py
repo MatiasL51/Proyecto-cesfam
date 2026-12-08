@@ -21,6 +21,7 @@ from .views import (
     panel_kpis,
     probar_conexion_mongo,
     registro_usuario,
+    responder_solicitud_oirs,
 )
 
 router = DefaultRouter()
@@ -69,11 +70,10 @@ urlpatterns = [
     path('funcionarios-establecimientos/', gestion_funcionarios_establecimientos, name='gestion_funcionarios_establecimientos'),
     path('configuracion-usuario/', configuracion_usuario, name='configuracion_usuario'),
 
-    # Vista 6: Bandeja y derivación interna
+    # Vista 6 y 7: Derivación, respuesta y cierre de caso
     path('bandeja/', bandeja_derivacion, name='bandeja_derivacion'),
     path('solicitudes/<int:pk>/derivar/', derivar_solicitud_oirs, name='derivar_solicitud_oirs'),
-
-    # Vista 7: Emisión de respuesta y cierre de caso
+    path('solicitudes/<int:pk>/responder/', responder_solicitud_oirs, name='responder_solicitud_oirs'),
     path('solicitudes/<int:pk>/cerrar/', cerrar_solicitud_oirs, name='cerrar_solicitud_oirs'),
 
     # Vista 8: Digitalización y respaldo documental (general o asociada a una solicitud)

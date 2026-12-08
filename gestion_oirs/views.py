@@ -421,6 +421,47 @@ def derivar_solicitud_oirs(request, pk):
 # VISTA 7: EMISIÓN DE RESPUESTAS Y CIERRE
 # ==========================================
 @login_required
+def responder_solicitud_oirs(request, pk):
+    solicitud = get_object_or_404(SolicitudOIRS, pk=pk)
+
+    if solicitud.bloqueado or solicitud.estado == 'cerrada':
+        messages.info(request, 'Esta solicitud ya fue cerrada y bloqueada; no admite modificaciones en la respuesta.')
+        return redirect('bandeja_derivacion')
+
+    if request.method == 'POST':
+        respuesta_texto = (request.POST.get('respuesta_oficial') or '').strip()
+        medio_notif = (request.POST.get('medio_notificacion') or '').strip()
+
+        if not respuesta_texto:
+            messages.error(request, 'Debe ingresar el texto de la respuesta antes de guardar.')
+        else:
+            solicitud.respuesta_oficial = respuesta_texto
+            if medio_notif in dict(SolicitudOIRS.MEDIO_NOTIFICACION_CHOICES):
+                solicitud.medio_notificacion = medio_notif
+            solicitud.respondido_por = request.user
+            solicitud.estado = 'respondida'
+            solicitud.save(update_fields=['respuesta_oficial', 'medio_notificacion', 'respondido_por', 'estado'])
+
+            _registrar_auditoria_segura(
+                request,
+                evento="RESPUESTA_SOLICITUD_OIRS",
+                folio=solicitud.folio or solicitud.pk,
+                establecimiento=solicitud.get_local_atencion_display(),
+                detalle="Respuesta registrada para el folio (estado actualizado a Respondida)",
+            )
+            messages.success(request, f"Respuesta guardada para el folio {solicitud.folio or solicitud.pk}.")
+            return redirect('bandeja_derivacion')
+
+    return render(
+        request,
+        'responder_solicitud_oirs.html',
+        {
+            'solicitud': solicitud,
+            'medios_choices': SolicitudOIRS.MEDIO_NOTIFICACION_CHOICES,
+        },
+    )
+
+@login_required
 def cerrar_solicitud_oirs(request, pk):
     solicitud = get_object_or_404(SolicitudOIRS, pk=pk)
 

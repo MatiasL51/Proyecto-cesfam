@@ -52,8 +52,9 @@
                     <td>
                         <div class="d-flex flex-wrap gap-1">
                             <a href="{% url 'derivar_solicitud_oirs' sol.pk %}" class="btn btn-sm btn-outline-primary">Derivar</a>
-                            <a href="{% url 'cerrar_solicitud_oirs' sol.pk %}" class="btn btn-sm btn-outline-success">Responder / Cerrar</a>
-                            <a href="{% url 'digitalizacion_respaldos' sol.pk %}" class="btn btn-sm btn-outline-secondary">Respaldos</a>
+                            <a href="{% url 'responder_solicitud_oirs' sol.pk %}" class="btn btn-sm btn-outline-info">Responder</a>
+                            <a href="{% url 'cerrar_solicitud_oirs' sol.pk %}" class="btn btn-sm btn-outline-success">Cerrar</a>
+                            <a href="{% url 'digitalizacion_respaldos_solicitud' sol.pk %}" class="btn btn-sm btn-outline-secondary">Respaldos</a>
                         </div>
                     </td>
                 </tr>
