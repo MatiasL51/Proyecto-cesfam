@@ -22,11 +22,11 @@ def _parse_bool(valor, default=True) -> bool:
 
 
 def obtener_configuracion_smtp() -> dict:
-    puerto_raw = _get_config("EMAIL_PORT", default="587")
+    puerto_raw = _get_config("EMAIL_PORT", default="1025")
     try:
         puerto = int(puerto_raw)
     except (TypeError, ValueError):
-        puerto = 587
+        puerto = 1025
 
     return {
         "host": _get_config("EMAIL_HOST", default="127.0.0.1"),
@@ -37,7 +37,7 @@ def obtener_configuracion_smtp() -> dict:
             "DEFAULT_FROM_EMAIL",
             default="oirs@saludpadrelascasas.cl",
         ),
-        "use_tls": _parse_bool(_get_config("EMAIL_USE_TLS", default="True"), default=True),
+        "use_tls": _parse_bool(_get_config("EMAIL_USE_TLS", default="False"), default=False),
         "timeout": 10,
     }
 

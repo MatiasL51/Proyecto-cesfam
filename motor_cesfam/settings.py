@@ -143,4 +143,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
+# Servidor SMTP local embebido (iniciado en gestion_oirs/apps.py)
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+EMAIL_HOST = '127.0.0.1'
+EMAIL_PORT = 1025
