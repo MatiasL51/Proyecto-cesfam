@@ -1,0 +1,28 @@
+
+============================================================
+[SMTP LOCAL 2026-12-09 19:20:30] De: <webmaster@localhost> | Para: <doctor.hormazabal03@cesfam.cl>
+------------------------------------------------------------
+Content-Type: text/plain; charset="utf-8"
+MIME-Version: 1.0
+Content-Transfer-Encoding: 8bit
+Subject: =?utf-8?q?Contrase=C3=B1a_restablecida_en_127=2E0=2E0=2E1=3A8000?=
+From: webmaster@localhost
+To: doctor.hormazabal03@cesfam.cl
+Date: Wed, 09 Dec 2026 22:20:30 -0000
+Message-ID: <179685483047.5556.3241179530019911001@LAPTOP-HAU6S1TG>
+
+
+Ha recibido este correo electrónico porque ha solicitado restablecer la contraseña para su cuenta en 127.0.0.1:8000.
+
+Por favor, vaya a la página siguiente y escoja una nueva contraseña.
+
+http://127.0.0.1:8000/recuperar-clave/Mg/djc326-3064ce3255fa42fd048bdcb1795f30c2/
+
+Por si lo ha olvidado, usted es: DoctorHormazabal_03
+
+¡Gracias por usar nuestro sitio!
+
+El equipo de 127.0.0.1:8000
+
+
+============================================================
