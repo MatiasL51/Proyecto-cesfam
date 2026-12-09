@@ -576,9 +576,24 @@ def bitacora_auditoria(request):
     error_mongo = None
     try:
         if hasattr(mongo_db, 'obtener_ultimos_logs'):
-            logs = mongo_db.obtener_ultimos_logs(limite=50)
+            raw_logs = mongo_db.obtener_ultimos_logs(limite=50)
         elif hasattr(mongo_db, 'consultar_log_por_criterio'):
-            logs = mongo_db.consultar_log_por_criterio({}) or []
+            raw_logs = mongo_db.consultar_log_por_criterio({}) or []
+        else:
+            raw_logs = []
+
+        for item in raw_logs:
+            doc = dict(item) if isinstance(item, dict) else {}
+            fecha_valor = (
+                doc.get('fecha_registro')
+                or doc.get('fecha')
+                or doc.get('timestamp')
+                or '-'
+            )
+            if isinstance(fecha_valor, str) and 'T' in fecha_valor:
+                fecha_valor = fecha_valor.replace('T', ' ')[:19]
+            doc['fecha_mostrada'] = fecha_valor
+            logs.append(doc)
     except Exception as e:
         error_mongo = str(e)
 
