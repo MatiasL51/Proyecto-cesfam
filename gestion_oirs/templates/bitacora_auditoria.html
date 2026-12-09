@@ -32,7 +32,7 @@
             <tbody>
                 {% for log in logs %}
                 <tr>
-                    <td>{{ log.fecha_registro|default:log.fecha|default:"-" }}</td>
+                    <td>{{ log.fecha_mostrada|default:"-" }}</td>
                     <td><span class="badge bg-secondary">{{ log.evento|default:"EVENTO" }}</span></td>
                     <td>{{ log.folio_relacionado_mysql|default:"-" }}</td>
                     <td>{{ log.establecimiento|default:"-" }}</td>
@@ -56,4 +56,3 @@
         </table>
     </div>
 </div>
-{% endblock %}
