@@ -1,6 +1,5 @@
 from django.contrib import messages
 from django.db import IntegrityError, transaction
-from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
@@ -27,6 +26,7 @@ from .models import (
     SolicitudOIRS,
 )
 from .mongo_conector import mongo_db
+from .notificaciones import enviar_notificacion_oirs
 from .serializers import SolicitudOIRSSerializer
 
 
@@ -128,6 +128,7 @@ def logout_usuario(request):
     logout(request)
     messages.info(request, 'Sesión cerrada correctamente.')
     return redirect('login_usuario')
+
 
 def registro_usuario(request):
     if request.user.is_authenticated:
@@ -320,15 +321,27 @@ def crear_solicitud_oirs(request):
 
             solicitud.save()
 
+            establecimiento_nombre = (
+                solicitud.establecimiento.nombre
+                if solicitud.establecimiento
+                else solicitud.get_local_atencion_display()
+            )
+            folio_ref = solicitud.folio or str(solicitud.pk)
+
+            if solicitud.correo_electronico:
+                enviar_notificacion_oirs(
+                    destinatario=solicitud.correo_electronico,
+                    folio=folio_ref,
+                    estado_actual=solicitud.get_estado_display(),
+                    establecimiento=establecimiento_nombre,
+                    observacion="Solicitud OIRS registrada con plazo normativo de 15 días hábiles.",
+                )
+
             _registrar_auditoria_segura(
                 request,
                 evento="INGRESO_SOLICITUD_OIRS",
                 folio=solicitud.folio or solicitud.pk,
-                establecimiento=(
-                    solicitud.establecimiento.nombre
-                    if solicitud.establecimiento
-                    else solicitud.get_local_atencion_display()
-                ),
+                establecimiento=establecimiento_nombre,
                 detalle=f"Ingreso de solicitud motivo '{solicitud.get_motivo_display()}'",
             )
 
@@ -417,6 +430,7 @@ def derivar_solicitud_oirs(request, pk):
         {'solicitud': solicitud, 'form': form, 'historial': historial},
     )
 
+
 # ==========================================
 # VISTA 7: EMISIÓN DE RESPUESTAS Y CIERRE
 # ==========================================
@@ -461,6 +475,7 @@ def responder_solicitud_oirs(request, pk):
         },
     )
 
+
 @login_required
 def cerrar_solicitud_oirs(request, pk):
     solicitud = get_object_or_404(SolicitudOIRS, pk=pk)
@@ -479,12 +494,24 @@ def cerrar_solicitud_oirs(request, pk):
             cierre.fecha_cierre = timezone.now()
             cierre.save()
 
+            establecimiento_nombre = cierre.get_local_atencion_display()
+            folio_ref = cierre.folio or str(cierre.pk)
+
+            if cierre.correo_electronico:
+                enviar_notificacion_oirs(
+                    destinatario=cierre.correo_electronico,
+                    folio=folio_ref,
+                    estado_actual=cierre.get_estado_display(),
+                    establecimiento=establecimiento_nombre,
+                    observacion="Solicitud OIRS cerrada con respuesta oficial registrada.",
+                )
+
             _registrar_auditoria_segura(
                 request,
                 evento="CIERRE_SOLICITUD_OIRS",
-                folio=solicitud.folio or solicitud.pk,
-                establecimiento=solicitud.get_local_atencion_display(),
-                detalle=f"Respuesta emitida y folio cerrado vía {solicitud.get_medio_notificacion_display()}",
+                folio=cierre.folio or cierre.pk,
+                establecimiento=establecimiento_nombre,
+                detalle=f"Respuesta emitida y folio cerrado vía {cierre.get_medio_notificacion_display()}",
             )
             messages.success(request, 'Respuesta oficial emitida y solicitud cerrada de forma inmutable.')
             return redirect('bandeja_derivacion')
