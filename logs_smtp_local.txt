@@ -26,3 +26,72 @@ El equipo de 127.0.0.1:8000
 
 
 ============================================================
+
+============================================================
+[SMTP LOCAL 2026-12-09 19:55:04] De: <oirs@saludpadrelascasas.cl> | Para: <patricio.figueroa78@hotmail.cl>
+------------------------------------------------------------
+Subject: Sistema OIRS Padre Las Casas =?utf-8?q?=C2=B7?= Folio OIRS-2026-00004
+ (Ingresada)
+From: oirs@saludpadrelascasas.cl
+To: patricio.figueroa78@hotmail.cl
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Departamento de Salud Municipal de Padre Las Casas
+Oficina de Informaciones, Reclamos y Sugerencias (OIRS)
+
+Folio: OIRS-2026-00004
+Establecimiento: CESFAM Conunhueno
+Estado actual: Ingresada
+Detalle / Observaci=C3=B3n: Solicitud OIRS registrada con plazo normativo de =
+15 d=C3=ADas h=C3=A1biles.
+
+Este mensaje es generado por el sistema de gesti=C3=B3n OIRS.
+============================================================
+
+============================================================
+[SMTP LOCAL 2026-12-09 20:55:17] De: <oirs@saludpadrelascasas.cl> | Para: <sheldon.figueroa92@cesfam.cl>
+------------------------------------------------------------
+Subject: Sistema OIRS Padre Las Casas =?utf-8?q?=C2=B7?= Folio OIRS-2026-00003
+ (Cerrada)
+From: oirs@saludpadrelascasas.cl
+To: sheldon.figueroa92@cesfam.cl
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Departamento de Salud Municipal de Padre Las Casas
+Oficina de Informaciones, Reclamos y Sugerencias (OIRS)
+
+Folio: OIRS-2026-00003
+Establecimiento: CESFAM Padre Las Casas
+Estado actual: Cerrada
+Detalle / Observaci=C3=B3n: Solicitud OIRS cerrada con respuesta oficial regi=
+strada.
+
+Este mensaje es generado por el sistema de gesti=C3=B3n OIRS.
+============================================================
+
+============================================================
+[SMTP LOCAL 2026-12-09 21:07:32] De: <oirs@saludpadrelascasas.cl> | Para: <patricio.figueroa78@hotmail.cl>
+------------------------------------------------------------
+Subject: Sistema OIRS Padre Las Casas =?utf-8?q?=C2=B7?= Folio OIRS-2026-00004
+ (Cerrada)
+From: oirs@saludpadrelascasas.cl
+To: patricio.figueroa78@hotmail.cl
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Departamento de Salud Municipal de Padre Las Casas
+Oficina de Informaciones, Reclamos y Sugerencias (OIRS)
+
+Folio: OIRS-2026-00004
+Establecimiento: CESFAM Conunhueno
+Estado actual: Cerrada
+Detalle / Observaci=C3=B3n: Solicitud OIRS cerrada con respuesta oficial regi=
+strada.
+
+Este mensaje es generado por el sistema de gesti=C3=B3n OIRS.
+============================================================
