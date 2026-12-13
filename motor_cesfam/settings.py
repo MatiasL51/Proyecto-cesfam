@@ -130,10 +130,6 @@ LOGOUT_REDIRECT_URL = 'login_usuario'
 
 STATIC_URL = 'static/'
 
-STATICFILES_DIRS = [
-    BASE_DIR / "static",
-]
-
 
 # Media files (uploaded backups and attachments)
 MEDIA_URL = 'media/'
