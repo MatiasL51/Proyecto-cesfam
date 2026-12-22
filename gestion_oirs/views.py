@@ -262,10 +262,14 @@ def mantenedor_roles_permisos(request):
 
 @login_required
 def gestion_funcionarios_establecimientos(request):
-    establecimientos = Establecimiento.objects.all()
-    funcionarios = PerfilFuncionario.objects.select_related('usuario', 'establecimiento').all()
+    establecimientos = Establecimiento.objects.all().order_by('nombre', 'id')
+    funcionarios = (
+        PerfilFuncionario.objects.select_related('usuario', 'establecimiento')
+        .all()
+        .order_by('id')
+    )
 
-    filtro_est = request.GET.get('establecimiento', 'id')
+    filtro_est = request.GET.get('establecimiento', '')
     if filtro_est:
         funcionarios = funcionarios.filter(establecimiento__id=filtro_est)
 
