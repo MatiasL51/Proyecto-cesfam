@@ -265,7 +265,7 @@ def gestion_funcionarios_establecimientos(request):
     establecimientos = Establecimiento.objects.all()
     funcionarios = PerfilFuncionario.objects.select_related('usuario', 'establecimiento').all()
 
-    filtro_est = request.GET.get('establecimiento', '')
+    filtro_est = request.GET.get('establecimiento', 'id')
     if filtro_est:
         funcionarios = funcionarios.filter(establecimiento__id=filtro_est)
 
