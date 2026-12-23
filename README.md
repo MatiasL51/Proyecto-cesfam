@@ -39,9 +39,24 @@ El sistema digitaliza y estandariza el ciclo de vida completo de las solicitudes
 | :--- | :--- | :--- |
 | **Backend Web & API** | Python 3.15.2 / Django 5.2.19 / DRF 3.18.3 | Lógica de negocio, vistas MVC, autenticación y endpoints REST |
 | **Base de Datos Relacional** | MySQL (`mysqlclient` 2.3.1, `utf8mb4`) | Establecimientos, funcionarios, roles, solicitudes OIRS, derivaciones y respaldos |
-| **Base de Datos No Relacional** | MongoDB (`pymongo` 4.20.0) | Colecciones `logs_auditoria_oirs` y `encuestas_satisfaccion_oirs` en `salud_padrelascasas` |
+| **Base de Datos No Relacional** | MongoDB / MongoDB Atlas (`pymongo` 4.20.0) | Colecciones `logs_auditoria_oirs` y `encuestas_satisfaccion` en `salud_padrelascasas` |
+| **Despliegue en la Nube** | Railway + MongoDB Atlas (M0) | Hosting del servicio Django/MySQL y clúster NoSQL administrado en la nube |
 | **Frontend & Plantillas** | HTML5, CSS3, Bootstrap 5, Django Templates | Interfaz responsiva basada en `base.html` y las 12 vistas del Manual |
 | **Gestión de Configuración** | `python-decouple` 3.8 | Carga segura de credenciales y parámetros mediante archivo `.env` |
+
+---
+
+## Despliegue en la Nube (Railway + MongoDB Atlas)
+
+El sistema mantiene compatibilidad total con ejecución local (`localhost:27017` y MySQL local) y con despliegue en la nube mediante variables de entorno, sin modificar el código fuente de `gestion_oirs/mongo_conector.py`.
+
+### Base de datos NoSQL (MongoDB Atlas y Compass)
+* **Entorno local:** Si `MONGO_URI` no está definida en el `.env`, el conector utiliza por defecto `mongodb://localhost:27017/` y la base de datos `salud_padrelascasas`.
+* **Entorno en la nube (Railway):** Se utiliza un clúster gratuito **M0 en MongoDB Atlas** (región `sa-east-1`), con la biblioteca cliente **PyMongo (Sincrónico)** y acceso de red `0.0.0.0/0` habilitado en *Network Access* para permitir conexiones desde la IP dinámica de Railway.
+* **Variables requeridas en Railway (servicio Django):**
+  * `MONGO_URI`: Cadena de conexión `mongodb+srv://...` generada en Atlas (sin comillas adicionales ni credenciales expuestas en el repositorio).
+  * `MONGO_DB_NAME`: `salud_padrelascasas`
+* **Inspección visual con MongoDB Compass:** Compass no funciona como servidor en Railway, pero puede utilizarse desde el equipo local para auditar las colecciones en la nube (`logs_auditoria_oirs` y `encuestas_satisfaccion`) pegando la misma `MONGO_URI` de Atlas.
 
 ---
 

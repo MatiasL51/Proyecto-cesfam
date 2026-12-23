@@ -75,14 +75,17 @@ WSGI_APPLICATION = 'motor_cesfam.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+import os
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': config('NAME'),
-        'HOST': config('HOST'),
-        'PORT': config('PORT'),
-        'USER': config('USER'),
-        'PASSWORD': config('PASSWORD'),
+        'NAME': os.environ.get('MYSQLDATABASE') or config('NAME'),
+        'HOST': os.environ.get('MYSQLHOST') or config('HOST'),
+        'PORT': os.environ.get('MYSQLPORT') or config('PORT', default='3306'),
+        'USER': os.environ.get('MYSQLUSER') or config('USER'),
+        'PASSWORD': os.environ.get('MYSQLPASSWORD') or config('PASSWORD'),
+        'CONN_MAX_AGE': 60,
         'OPTIONS': {
             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
             'charset': 'utf8mb4',
