@@ -5,5 +5,7 @@ from pymongo import MongoClient
 
 @lru_cache(maxsize=1)
 def get_mongo_db():
-    client = MongoClient(settings.MONGO_URI, serverSelectionTimeoutMS=5000)
+    if not settings.MONGO_URL:
+        raise RuntimeError("Falta configurar MONGO_URL en el entorno.")
+    client = MongoClient(settings.MONGO_URL, serverSelectionTimeoutMS=5000)
     return client[settings.MONGO_DB_NAME]

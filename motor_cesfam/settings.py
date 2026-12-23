@@ -162,3 +162,6 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 EMAIL_HOST = '127.0.0.1'
 EMAIL_PORT = 1025
+
+MONGO_URL = os.environ.get("MONGO_URL")
+MONGO_DB_NAME = os.environ.get("MONGO_DB_NAME", "app_logs")
