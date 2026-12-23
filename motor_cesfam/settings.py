@@ -25,7 +25,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = config("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# En Railway siempre queda desactivado, aunque el .env diga lo contrario.
+DEBUG = config('DEBUG', default=False, cast=bool) and not os.environ.get('RAILWAY_ENVIRONMENT_ID')
+
+# Sin DEBUG, Django no muestra los errores: se envían a los logs del servidor
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'loggers': {'django.request': {'handlers': ['console'], 'level': 'ERROR'}},
+}
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
