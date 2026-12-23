@@ -12,7 +12,10 @@
     <div class="d-flex flex-wrap gap-2">
         <a href="{% url 'crear_solicitud_oirs' %}" class="btn btn-primary">Nueva Solicitud OIRS</a>
         <a href="{% url 'listar_solicitudes_admin' %}" class="btn btn-outline-dark">Listado General</a>
-        <a href="{% url 'mantenedor_roles_permisos' %}" class="btn btn-outline-secondary">Roles y Permisos</a>
+        {% if es_administrador %}
+            <a href="{% url 'mantenedor_roles_permisos' %}" class="btn btn-outline-secondary">Roles y Permisos</a>
+            <a href="{% url 'registro' %}" class="btn btn-outline-secondary">Registrar Funcionario</a>
+        {% endif %}
         <a href="{% url 'gestion_funcionarios_establecimientos' %}" class="btn btn-outline-secondary">Funcionarios y Centros</a>
     </div>
 </div>

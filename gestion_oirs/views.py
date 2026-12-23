@@ -1,8 +1,11 @@
+from functools import wraps
+
 from django.contrib import messages
 from django.db import IntegrityError, transaction
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -40,6 +43,20 @@ def _obtener_rol_usuario(user):
     if user.is_superuser or user.is_staff:
         return 'administrador'
     return 'digitador_administrativo'
+
+
+def _es_administrador(user):
+    return user.is_superuser or _obtener_rol_usuario(user) == 'administrador'
+
+
+def solo_administrador(vista):
+    """Exige sesión iniciada y rol de administrador (403 en caso contrario)."""
+    @wraps(vista)
+    def envoltura(request, *args, **kwargs):
+        if not _es_administrador(request.user):
+            raise PermissionDenied
+        return vista(request, *args, **kwargs)
+    return login_required(envoltura)
 
 
 def _registrar_auditoria_segura(request, evento, folio=None, establecimiento='', detalle=''):
@@ -130,10 +147,8 @@ def logout_usuario(request):
     return redirect('login_usuario')
 
 
+@solo_administrador
 def registro_usuario(request):
-    if request.user.is_authenticated:
-        return redirect('dashboard_admin')
-
     if request.method == 'POST':
         form = RegistroFuncionarioForm(request.POST)
         if form.is_valid():
@@ -165,8 +180,8 @@ def registro_usuario(request):
                     ),
                     detalle=f"Nueva cuenta registrada: {user.username}",
                 )
-                messages.success(request, 'Cuenta registrada correctamente. Ya puedes iniciar sesión.')
-                return redirect('login_usuario')
+                messages.success(request, f'Cuenta de {user.username} registrada correctamente.')
+                return redirect('registro')
             except IntegrityError:
                 messages.error(
                     request,
@@ -190,6 +205,7 @@ def dashboard_admin(request):
 
     contexto = {
         'rol_actual': _obtener_rol_usuario(request.user),
+        'es_administrador': _es_administrador(request.user),
         'total_solicitudes': total_solicitudes,
         'solicitudes_abiertas': abiertas,
         'solicitudes_cerradas': cerradas,
@@ -235,7 +251,7 @@ def panel_kpis(request):
 # ==========================================
 # VISTAS 3, 4 Y 12: ROLES, FUNCIONARIOS Y CONFIGURACIÓN
 # ==========================================
-@login_required
+@solo_administrador
 def mantenedor_roles_permisos(request):
     perfiles = PerfilFuncionario.objects.select_related('usuario', 'establecimiento').all()
     if request.method == 'POST':
