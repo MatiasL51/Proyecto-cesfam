@@ -1,4 +1,6 @@
+from django.contrib.auth.models import User
 from django.test import TestCase
+from django.urls import reverse
 from datetime import timedelta
 from django.utils import timezone
 from gestion_oirs.models import SolicitudOIRS
@@ -58,3 +60,25 @@ class SolicitudOIRSTestCase(TestCase):
         s = self.solicitud_valida
         esperado = "12345678-9 - Reclamo (CESFAM Padre Las Casas)"
         self.assertEqual(str(s), esperado)
+
+class PermisosAdministradorTestCase(TestCase):
+    """El registro de cuentas y los roles son solo para administradores."""
+
+    URLS = ('registro', 'mantenedor_roles_permisos')
+
+    def test_anonimo_es_enviado_al_login(self):
+        for nombre in self.URLS:
+            respuesta = self.client.get(reverse(nombre))
+            self.assertEqual(respuesta.status_code, 302)
+            self.assertIn(reverse('login_usuario'), respuesta.url)
+
+    def test_funcionario_sin_rol_administrador_recibe_403(self):
+        self.client.force_login(User.objects.create_user('digitador'))
+        for nombre in self.URLS:
+            self.assertEqual(self.client.get(reverse(nombre)).status_code, 403)
+            self.assertEqual(self.client.post(reverse(nombre)).status_code, 403)
+
+    def test_administrador_puede_acceder(self):
+        self.client.force_login(User.objects.create_superuser('admin', password='x'))
+        for nombre in self.URLS:
+            self.assertEqual(self.client.get(reverse(nombre)).status_code, 200)
